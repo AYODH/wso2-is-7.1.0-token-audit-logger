@@ -59,7 +59,7 @@ jobs:
           link() {
             local prefix="$1" expected="$2"
             local actual
-            actual=$(find "$PLUGINS" -maxdepth 1 -name "${prefix}_*.jar" | sort | head -n1)
+            actual=$(find "$PLUGINS" -maxdepth 1 -type f -name "${prefix}_*.jar" | sort | head -n1)
             if [ -z "$actual" ]; then
               echo "No jar found for prefix '$prefix' in $PLUGINS" >&2
               exit 1
