@@ -47,6 +47,32 @@ jobs:
           unzip -q wso2is.zip -d "$HOME"
           rm wso2is.zip
 
+      # pom.xml pins jar filenames from a locally WUM-patched WSO2 IS install
+      # (e.g. org.wso2.carbon.identity.base_7.8.23.81.jar), but the public GA
+      # zip only ships the unpatched baseline (org.wso2.carbon.identity.base_7.8.23.jar).
+      # Symlink each pinned filename to whatever version actually shipped, so
+      # the build resolves without having to chase exact patch numbers here.
+      - name: Link plugin jars to versions pinned in pom.xml
+        run: |
+          set -e
+          PLUGINS="$WSO2_IS_HOME/repository/components/plugins"
+          link() {
+            local prefix="$1" expected="$2"
+            local actual
+            actual=$(find "$PLUGINS" -maxdepth 1 -name "${prefix}_*.jar" | sort | head -n1)
+            if [ -z "$actual" ]; then
+              echo "No jar found for prefix '$prefix' in $PLUGINS" >&2
+              exit 1
+            fi
+            ln -sf "$actual" "$PLUGINS/$expected"
+          }
+          link org.wso2.carbon.identity.base org.wso2.carbon.identity.base_7.8.23.81.jar
+          link org.wso2.carbon.identity.core org.wso2.carbon.identity.core_7.8.23.133.jar
+          link org.wso2.carbon.identity.event org.wso2.carbon.identity.event_7.8.23.105.jar
+          link org.wso2.carbon.identity.oauth org.wso2.carbon.identity.oauth_7.0.259.59.jar
+          link org.wso2.carbon.utils org.wso2.carbon.utils_4.10.42.30.jar
+          link org.ops4j.pax.logging.pax-logging-api org.ops4j.pax.logging.pax-logging-api_2.2.9.wso2v3.jar
+
       - name: Build
         run: mvn -B clean package
 
