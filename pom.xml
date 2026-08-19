@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>io.github.ayodh</groupId>
+    <artifactId>wso2-is-7.1.0-token-audit-logger</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>bundle</packaging>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Point this at your local WSO2 IS 7.1.0 install, e.g. -Dwso2.is.home=/path/to/wso2is-7.1.0 -->
+        <wso2.is.home>${env.WSO2_IS_HOME}</wso2.is.home>
+        <wso2.is.plugins>${wso2.is.home}/repository/components/plugins</wso2.is.plugins>
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>wso2-nexus</id>
+            <name>WSO2 Public Repository</name>
+            <url>https://maven.wso2.org/nexus/content/groups/wso2-public/</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <!-- Identity base: IdentityException, superclass of IdentityOAuth2Exception -->
+        <dependency>
+            <groupId>org.wso2.carbon.identity.framework</groupId>
+            <artifactId>org.wso2.carbon.identity.base</artifactId>
+            <version>7.8.23.81</version>
+            <scope>system</scope>
+            <systemPath>${wso2.is.plugins}/org.wso2.carbon.identity.base_7.8.23.81.jar</systemPath>
+        </dependency>
+
+        <!-- Identity core: AbstractIdentityHandler / IdentityHandler, superclass of AbstractOAuthEventInterceptor -->
+        <dependency>
+            <groupId>org.wso2.carbon.identity.framework</groupId>
+            <artifactId>org.wso2.carbon.identity.core</artifactId>
+            <version>7.8.23.133</version>
+            <scope>system</scope>
+            <systemPath>${wso2.is.plugins}/org.wso2.carbon.identity.core_7.8.23.133.jar</systemPath>
+        </dependency>
+
+        <!-- Identity Event framework -->
+        <dependency>
+            <groupId>org.wso2.carbon.identity.framework</groupId>
+            <artifactId>org.wso2.carbon.identity.event</artifactId>
+            <version>7.8.23.105</version>
+            <scope>system</scope>
+            <systemPath>${wso2.is.plugins}/org.wso2.carbon.identity.event_7.8.23.105.jar</systemPath>
+        </dependency>
+
+        <!-- AbstractOAuthEventInterceptor, OAuth2AccessTokenReqDTO/RespDTO, OAuthTokenReqMessageContext, IdentityOAuth2Exception -->
+        <dependency>
+            <groupId>org.wso2.carbon.identity.inbound.auth.oauth2</groupId>
+            <artifactId>org.wso2.carbon.identity.oauth</artifactId>
+            <version>7.0.259.59</version>
+            <scope>system</scope>
+            <systemPath>${wso2.is.plugins}/org.wso2.carbon.identity.oauth_7.0.259.59.jar</systemPath>
+        </dependency>
+
+        <!-- CarbonConstants: legacy AUDIT_LOG + AUDIT_MESSAGE -->
+        <dependency>
+            <groupId>org.wso2.carbon</groupId>
+            <artifactId>org.wso2.carbon.utils</artifactId>
+            <version>4.10.42.30</version>
+            <scope>system</scope>
+            <systemPath>${wso2.is.plugins}/org.wso2.carbon.utils_4.10.42.30.jar</systemPath>
+        </dependency>
+
+        <!-- org.apache.commons.logging.Log: type of CarbonConstants.AUDIT_LOG -->
+        <dependency>
+            <groupId>org.ops4j.pax.logging</groupId>
+            <artifactId>pax-logging-api</artifactId>
+            <version>2.2.9.wso2v3</version>
+            <scope>system</scope>
+            <systemPath>${wso2.is.plugins}/org.ops4j.pax.logging.pax-logging-api_2.2.9.wso2v3.jar</systemPath>
+        </dependency>
+
+        <!-- SLF4J for the logger -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>1.7.36</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- OSGi framework API: BundleActivator/BundleContext, for registering the OAuthEventInterceptor service -->
+        <dependency>
+            <groupId>org.osgi</groupId>
+            <artifactId>osgi.core</artifactId>
+            <version>8.0.0</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <version>5.1.9</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <instructions>
+                        <Bundle-SymbolicName>${project.artifactId}</Bundle-SymbolicName>
+                        <Bundle-Version>${project.version}</Bundle-Version>
+                        <Bundle-Activator>io.github.ayodh.wso2tokenlogger.internal.TokenIssuanceInfoLoggerServiceComponent</Bundle-Activator>
+                        <Export-Package></Export-Package>
+                        <Import-Package>
+                            org.apache.commons.logging;version="[1.0,2)",
+                            org.osgi.framework;version="[1.3,2)",
+                            org.wso2.carbon,
+                            org.wso2.carbon.identity.base,
+                            org.wso2.carbon.identity.core.handler,
+                            org.wso2.carbon.identity.oauth.event,
+                            org.wso2.carbon.identity.oauth2,
+                            org.wso2.carbon.identity.oauth2.dto,
+                            org.wso2.carbon.identity.oauth2.token,
+                            org.slf4j;version="[1.5,3)",
+                            *;resolution:=optional
+                        </Import-Package>
+                    </instructions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
