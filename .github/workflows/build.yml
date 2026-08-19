@@ -1,0 +1,57 @@
+name: Build
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+env:
+  WSO2_IS_VERSION: "7.1.0"
+  # Published checksum for wso2is-7.1.0.zip, from the wso2/product-is v7.1.0 release.
+  WSO2_IS_SHA256: "1a2b8fba5d214c166e896360d6a3d8e19c1b59187b3a2492522fbd8738e69f31"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Set WSO2_IS_HOME
+        run: echo "WSO2_IS_HOME=$HOME/wso2is-${{ env.WSO2_IS_VERSION }}" >> "$GITHUB_ENV"
+
+      # The build needs system-scoped jars from a real WSO2 IS install (see
+      # pom.xml) since WSO2 doesn't publish these identity-framework jars to
+      # Maven Central. Cache the extracted distribution so it's only
+      # downloaded once per version.
+      - name: Cache WSO2 IS distribution
+        id: cache-wso2is
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.WSO2_IS_HOME }}
+          key: wso2is-${{ env.WSO2_IS_VERSION }}
+
+      - name: Download WSO2 IS ${{ env.WSO2_IS_VERSION }}
+        if: steps.cache-wso2is.outputs.cache-hit != 'true'
+        run: |
+          curl -sSL -o wso2is.zip "https://github.com/wso2/product-is/releases/download/v${{ env.WSO2_IS_VERSION }}/wso2is-${{ env.WSO2_IS_VERSION }}.zip"
+          echo "${{ env.WSO2_IS_SHA256 }}  wso2is.zip" | sha256sum -c -
+          unzip -q wso2is.zip -d "$HOME"
+          rm wso2is.zip
+
+      - name: Build
+        run: mvn -B clean package
+
+      - name: Upload built bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: wso2-is-7.1.0-token-audit-logger
+          path: target/*.jar

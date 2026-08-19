@@ -1,5 +1,6 @@
 # wso2-is-7.1.0-token-audit-logger
 
+[![Build](https://github.com/AYODH/wso2-is-7.1.0-token-audit-logger/actions/workflows/build.yml/badge.svg)](https://github.com/AYODH/wso2-is-7.1.0-token-audit-logger/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Java 17](https://img.shields.io/badge/Java-17-orange.svg)](https://openjdk.org/projects/jdk/17/)
 [![WSO2 IS 7.1.0](https://img.shields.io/badge/WSO2%20IS-7.1.0-000000.svg)](https://wso2.com/identity-server/)
